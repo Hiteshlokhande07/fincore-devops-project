@@ -1,0 +1,75 @@
+services:
+
+  db:
+    image: postgres:18-alpine
+    container_name: fincore-db
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env.docker
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - fincore-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: fincore-redis
+    restart: unless-stopped
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - fincore-network
+
+  backend:
+    image: fincore-backend:v1
+    container_name: fincore-backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env.docker
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/api/health')"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - fincore-network
+
+  frontend:
+    image: fincore-frontend:v1
+    container_name: fincore-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - fincore-network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  fincore-network:
+    driver: bridge

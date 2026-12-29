@@ -1,0 +1,56 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.pytest_cache/
+
+# Node.js
+node_modules/
+dist/
+build/
+
+# Database backups
+backups/
+*.dump
+*.sql
+*.sql.gz
+
+# Logs
+*.log
+logs/
+
+# Private keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Editors and operating system
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+
+# Project backups and temporary files
+*.backup
+*.swp
+*.bak
+frontend/dist/
+!**/.env.docker.example
+
+# Temporary source backups
+*backup*
+*.pre-post
